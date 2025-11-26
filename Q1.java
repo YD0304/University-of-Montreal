@@ -150,31 +150,52 @@ public class Q1 {
         return count;
     }
 
+    private static void dfsCount(int[][] graph, int u, boolean[] visited) {
+        visited[u] = true;
+        for (int v : graph[u]) {
+            if (!visited[v]) dfsCount(graph, v, visited);
+        }
+    }
+    
+    // ----- Find bridge nodes -----
     public static List<Integer> findBridgeNodes(int[][] graph) {
-        List<List<Integer>> stronglyConnectedComponents = stronglyConnectedComponents(graph);
-        int numberOfSCCs = stronglyConnectedComponents.size();
         int n = graph.length;
-        List<Integer> bridgeNode = new ArrayList<>();
-        boolean[] deleted = new boolean[n];
-
-        for (int i = 0; i < n ; i++) {
-            deleted[i] = true;
-            int[][] newGraph = new int[n-1][n-1];
-            for (int j = 0, k = 0; j < n-1; j++) {
-                if ((j != i) && (k != i)) {
-                    
-                                }
+        List<Integer> bridges = new ArrayList<>();
+        
+        // Compter les composantes connexes du graphe original
+        int originalComponents = countConnectedComponents(graph, -1);
+        
+        for (int removed = 0; removed < n; removed++) {
+            if (graph[removed].length == 0) {
+                continue; // Pas d'arêtes sortantes
             }
-            List<List<Integer>> newSCCs = stronglyConnectedComponents(newGraph);
-            int newNumberOfSCCs = newSCCs.size();
-
-            if (newNumberOfSCCs > numberOfSCCs) {
-                bridgeNode.add(i);
+            
+            // Compter les composantes après retrait
+            int componentsAfterRemoval = countConnectedComponents(graph, removed);
+            
+            if (componentsAfterRemoval > originalComponents) {
+                bridges.add(removed);
             }
         }
-        // increasing order
-        Collections.sort(bridgeNode);
-        return bridgeNode;
+        
+        Collections.sort(bridges);
+        return bridges;
+    }
+    
+    private static int countConnectedComponents(int[][] graph, int removed) {
+        int n = graph.length;
+        boolean[] visited = new boolean[n];
+        if (removed != -1) visited[removed] = true;
+        
+        int components = 0;
+        for (int i = 0; i < n; i++) {
+            if (!visited[i]) {
+                dfsCount(graph, i, visited);
+                components++;
+            }
+        }
+        
+        return components;
     }
 
     public static Map<Integer, Integer> getFinishingTimes(int[][] graph) {
